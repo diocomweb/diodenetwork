@@ -1,6 +1,6 @@
 const DNSAddr = "0xaf60faa5cd840b724742f1af116168276112d6a6"
-const Registry = "0xD78653669fd3df4dF8F3141Ffa53462121d117a4"
-const DiodeToken = "0x434116a99619f2B465A137199C38c1Aab0353913"
+const Registry = "0xfbfAF5BfF947869490C05d949c1BA5e260D6bd6E"
+const DiodeToken = "0x2bDC3e3441Dd5540eA50920C158405Ccd5727De2"
 let DNSActive = {};
 let DNSCache = {}
 let DNSAlias = {
@@ -369,170 +369,18 @@ var dnsMethods = {
     }
 }
 
-var bridgeInMethods = {
-	"inTxsAt" : {
-		"inputs": [
-			{
-				"internalType": "uint256",
-				"name": "chain",
-				"type": "uint256"
-			},
-			{
-				"internalType": "uint256",
-				"name": "index",
-				"type": "uint256"
-			}
-		],
-		"name": "inTxsAt",
-		"outputs": [
-			{
-				"components": [
-					{
-						"internalType": "address",
-						"name": "destination",
-						"type": "address"
-					},
-					{
-						"internalType": "uint256",
-						"name": "amount",
-						"type": "uint256"
-					},
-					{
-						"internalType": "bytes32",
-						"name": "historyHash",
-						"type": "bytes32"
-					},
-					{
-						"internalType": "uint256",
-						"name": "timestamp",
-						"type": "uint256"
-					},
-					{
-						"internalType": "uint256",
-						"name": "blockNumber",
-						"type": "uint256"
-					}
-				],
-				"internalType": "struct BridgeIn.InTransaction",
-				"name": "",
-				"type": "tuple"
-			}
-		],
-		"stateMutability": "view",
-		"type": "function"
-	},
-	"inTxsLength": {
-		"inputs": [
-			{
-				"internalType": "uint256",
-				"name": "chain",
-				"type": "uint256"
-			}
-		],
-		"name": "inTxsLength",
-		"outputs": [
-			{
-				"internalType": "uint256",
-				"name": "",
-				"type": "uint256"
-			}
-		],
-		"stateMutability": "view",
-		"type": "function"
-	},
-}
-
-var bridgeOutMethods = {
-	"txsAt": {
-		"inputs": [
-			{
-				"internalType": "uint256",
-				"name": "chain",
-				"type": "uint256"
-			},
-			{
-				"internalType": "uint256",
-				"name": "index",
-				"type": "uint256"
-			}
-		],
-		"name": "txsAt",
-		"outputs": [
-			{
-				"components": [
-					{
-						"internalType": "address",
-						"name": "sender",
-						"type": "address"
-					},
-					{
-						"internalType": "address",
-						"name": "destination",
-						"type": "address"
-					},
-					{
-						"internalType": "uint256",
-						"name": "amount",
-						"type": "uint256"
-					},
-					{
-						"internalType": "uint256",
-						"name": "timestamp",
-						"type": "uint256"
-					},
-					{
-						"internalType": "uint256",
-						"name": "blockNumber",
-						"type": "uint256"
-					},
-					{
-						"internalType": "bytes32",
-						"name": "historyHash",
-						"type": "bytes32"
-					}
-				],
-				"internalType": "struct BridgeOutNative.Transaction",
-				"name": "",
-				"type": "tuple"
-			}
-		],
-		"stateMutability": "view",
-		"type": "function"
-	},
-	"txsLength": {
-		"inputs": [
-			{
-				"internalType": "uint256",
-				"name": "chain",
-				"type": "uint256"
-			}
-		],
-		"name": "txsLength",
-		"outputs": [
-			{
-				"internalType": "uint256",
-				"name": "",
-				"type": "uint256"
-			}
-		],
-		"stateMutability": "view",
-		"type": "function"
-	}
-}
-
-async function callMoonbeam(abi, to, args) {
-    let call = moonbeam.eth.abi.encodeFunctionCall(abi, args)
-    let data = await moonbeam.eth.call({
+async function callBase(abi, to, args) {
+    let call = baseWeb3.eth.abi.encodeFunctionCall(abi, args)
+    let data = await baseWeb3.eth.call({
         to: to,
-        data: call,
-        gasPrice: 0
+        data: call
     })
 
     if (abi.outputs) {
         if (abi.outputs[0].components) {
-            data = moonbeam.eth.abi.decodeParameters(abi.outputs[0].components, data);
+            data = baseWeb3.eth.abi.decodeParameters(abi.outputs[0].components, data);
         } else {
-            data = moonbeam.eth.abi.decodeParameter(abi.outputs[0], data);
+            data = baseWeb3.eth.abi.decodeParameter(abi.outputs[0], data);
         }
     }
     return data;
@@ -570,11 +418,11 @@ function CallDNS(name, args, callback) {
 }
 
 async function CallRegistry(name, args) {
-    return await callMoonbeam(registryMethods[name], Registry, args)
+    return await callBase(registryMethods[name], Registry, args)
 }
 
 async function CallToken(name, args) {
-    return await callMoonbeam(tokenMethods[name], DiodeToken, args)
+    return await callBase(tokenMethods[name], DiodeToken, args)
 }
 
 function CallFleet(name, to, args, callback) {
